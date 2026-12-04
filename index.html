@@ -1,0 +1,167 @@
+ <!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BandChord Maker</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>BandChord Maker</h1>
+        <div class="sub">
+          キーと雰囲気から <span class="mono">Aメロ / Bメロ / サビ</span> を生成し、Webで再生（歪み＋ベース＋ドラム）。<br>
+          初心者が「バンド曲の土台」を短時間で作れるアプリ。
+        </div>
+      </div>
+      <div class="status">
+        <div class="badge">
+          <span id="dot" class="dot"></span>
+          <span id="statusText">IDLE</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panelHead">
+          <div class="panelTitle">CONTROL</div>
+          <div class="chip">Generator + WebAudio</div>
+        </div>
+
+        <div class="panelBody">
+          <!-- controls: 4項目（Key / Mood / Preset / BPM） -->
+          <div class="controls">
+            <div>
+              <label>Key</label>
+              <select id="key">
+                <option value="C">C</option>
+                <option value="G">G</option>
+                <option value="D">D</option>
+                <option value="A">A</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+              </select>
+            </div>
+
+            <div>
+              <label>雰囲気</label>
+              <select id="mood">
+                <option value="bright">明るい（定番）</option>
+                <option value="sad">切ない</option>
+                <option value="rock">ロック寄り</option>
+              </select>
+            </div>
+
+            <div>
+              <label>プリセット</label>
+              <select id="preset">
+                <option value="">（選択なし）</option>
+                <option value="youth">青春ロック</option>
+                <option value="melocore">メロコア</option>
+                <option value="emo">エモ</option>
+                <option value="ballad">バラード</option>
+              </select>
+            </div>
+
+            <div>
+              <label>BPM</label>
+              <input id="bpm" type="number" value="160" min="60" max="220" />
+            </div>
+          </div>
+
+          <!-- smallGrid: 5項目（Drive / DrumVol / MusicVol / Tone / Chop） -->
+          <div class="smallGrid">
+            <div>
+              <label>歪み（Drive）</label>
+              <input id="drive" type="number" value="35" min="0" max="120" />
+            </div>
+
+            <div>
+              <label>ドラム音量</label>
+              <input id="drumVol" type="number" value="0.8" min="0" max="1" step="0.05" />
+            </div>
+
+            <div>
+              <label>コード/ベース音量</label>
+              <input id="musicVol" type="number" value="0.7" min="0" max="1" step="0.05" />
+            </div>
+
+            <div>
+              <label>音色（Chord）</label>
+              <select id="tone">
+                <option value="distGtr">Dist Guitar</option>
+                <option value="cleanGtr">Clean Guitar</option>
+                <option value="synth">Synth</option>
+                <option value="piano">Piano-ish</option>
+              </select>
+            </div>
+
+            <div>
+              <label>刻み（Palm mute）</label>
+              <select id="chop">
+                <option value="off">OFF（伸ばす）</option>
+                <option value="8">ON（8分刻み）</option>
+                <option value="16">ON（16分刻み）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btnRow">
+            <button id="gen" class="btnPrimary"><span class="mono">GEN</span> 生成</button>
+            <button id="play" class="btnPlay"><span class="mono">PLAY</span> 再生</button>
+            <button id="stop" class="btnStop"><span class="mono">STOP</span> 停止</button>
+            <button id="copy"><span class="mono">COPY</span> 進行コピー</button>
+            <button id="save"><span class="mono">SAVE</span> 保存</button>
+            <button id="load"><span class="mono">LOAD</span> 復元</button>
+          </div>
+
+          <div id="meter" class="meter"><div></div></div>
+          <div class="hint">
+            ※ 音はブラウザ仕様で「ボタン操作」後に鳴ります。<br>
+            提出では「データ（テンプレ）＋アルゴリズム（生成）＋出力（音）」がポイント。
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panelHead">
+          <div class="panelTitle">PROGRESSION</div>
+          <div class="chip" id="meta">Key: - / Mood: -</div>
+        </div>
+
+        <div class="panelBody">
+          <div class="sec secA">
+            <div class="secHead">
+              <div class="secName">Aメロ</div>
+              <div class="chip mono" id="lenA">-</div>
+            </div>
+            <div class="chords" id="a"></div>
+          </div>
+
+          <div class="sec secB">
+            <div class="secHead">
+              <div class="secName">Bメロ</div>
+              <div class="chip mono" id="lenB">-</div>
+            </div>
+            <div class="chords" id="b"></div>
+          </div>
+
+          <div class="sec secC" style="margin-bottom:0;">
+            <div class="secHead">
+              <div class="secName">サビ</div>
+              <div class="chip mono" id="lenC">-</div>
+            </div>
+            <div class="chords" id="c"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">copied</div>
+  <script src="./app.js"></script>
+</body>
+</html>
